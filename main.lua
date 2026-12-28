@@ -1,5 +1,4 @@
-
---[[ SBO:R v31 | K menu | RightShift stop ]]
+--[[ SBO:R v32 | K menu | RightShift stop ]]
 if getgenv().S then pcall(getgenv().S) end
 local P=game:GetService("Players") local U=game:GetService("UserInputService") local V=game:GetService("VirtualUser")
 local Cam=workspace.CurrentCamera local LP=P.LocalPlayer local myGui
@@ -14,7 +13,7 @@ local function mob(m) if not m:IsA("Model") or m.Name:lower():match("^%s*q%d") t
 local pl={}
 task.spawn(function() while true do local o={} for _,d in ipairs(workspace:GetDescendants()) do if mob(d) then o[#o+1]=d end end pl=o task.wait(0.6) end end)
 local function pool() return pl end
-local function near(rg) local r=rt() if not r then return end local b,bd for _,m in ipairs(pool()) do local p=rp(m) local d=(p.Position-r.Position).Magnitude if (not rg or d<=rg) and (not bd or d<bd) then b,bd={m=m,r=p,d=d},d end end return b end
+local function nearW(w) local r=rt() if not r then return end local b,bd for _,m in ipairs(pool()) do if not w or m.Name:lower():find(w,1,true) then local p=rp(m) local d=(p.Position-r.Position).Magnitude if not bd or d<bd then b,bd={m=m,r=p,d=d},d end end end return b end
 local function near(rg) local r=rt() if not r then return end local b,bd for _,m in ipairs(pool()) do local p=rp(m) local d=(p.Position-r.Position).Magnitude if (not rg or d<=rg) and (not bd or d<bd) then b,bd={m=m,r=p,d=d},d end end return b end
 local function an(m) local h=m:FindFirstChildOfClass("Humanoid") local a=h and h:FindFirstChildOfClass("Animator") if not a then return {} end local o,t=pcall(function() return a:GetPlayingAnimationTracks() end) if o then return t end return {} end
 local function sP() local c=ch() if not c then return false end for _,k in ipairs({"Parrying","Parry","Blocking"}) do if c:GetAttribute(k)==true then return true end local b=c:FindFirstChild(k) if b and b:IsA("BoolValue") and b.Value then return true end end for _,t in ipairs(an(c)) do local n="" pcall(function() n=tostring(t.Animation and t.Animation.Name or ""):lower() end) if n:find("parry") or n:find("block") then return true end end return false end
@@ -86,10 +85,10 @@ task.spawn(function() while true do pcall(function()
 if not rt() then return end
 local t=near(C.Range)
 s.Text=("p:%d/%d q:%s c:%d Q:%s w:%s m:%d"):format(tr,ht,st,cyc,tostring(qact()),tostring(qWord() or "-"),#pl)
-if t and C.Aura then if t.d>10 then mv(t.r.Position) end hit(t)
+if t and (C.Aura or C.Farm) then if t.d>10 then mv(t.r.Position) end hit(t)
 elseif C.Farm then local n=nearW(qWord()) or near() if n then if n.d>80 or os.clock()-lastMove>3 then tp(n.r.Position) else mv(n.r.Position) end end end
 if C.Bring then local r=rt() for _,m in ipairs(pool()) do local p=rp(m) local d=(p.Position-r.Position).Magnitude if d>8 and d<70 and os.clock()-(brt[m] or 0)>2 then brt[m]=os.clock() pcall(function() p.CFrame=CFrame.new(r.Position+r.CFrame.LookVector*7) end) end end end
 end) task.wait(C.Delay) end end)
 U.InputBegan:Connect(function(i,p) if p then return end if i.KeyCode==Enum.KeyCode.K then f.Visible=not f.Visible elseif i.KeyCode==Enum.KeyCode.RightShift then offAll() end end)
 getgenv().S=function() gui:Destroy() end
-log("loaded v31")
+log("loaded v32")
